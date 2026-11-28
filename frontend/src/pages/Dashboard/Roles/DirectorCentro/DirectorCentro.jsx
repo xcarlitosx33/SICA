@@ -131,7 +131,7 @@ function DirectorCentro() {
                                     <Button
                                         type="button"
                                         variant="primary"
-                                        onClick={() => navigate("/inventario")}
+                                        onClick={() => navigate("/movimientos")}
                                     >
                                         Consultar
                                     </Button>

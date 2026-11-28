@@ -1,20 +1,77 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../../../components/Sidebar/Sidebar";
 import PageHeader from "../../../../components/PageHeader/PageHeader";
 import Button from "../../../../components/Button/Button";
+import { getNovedades, subscribeNovedades } from "../../../../data/novedadesStorage";
 import "../../../../styles/role-dashboard.css";
 
 function AdminEdificio() {
     const navigate = useNavigate();
 
+    const [novedades, setNovedades] = useState(getNovedades);
+
+    useEffect(() => {
+        return subscribeNovedades(() => {
+            setNovedades(getNovedades());
+        });
+    }, []);
+
+    const pendientes = novedades.filter(
+        (novedad) => novedad.estado === "Pendiente"
+    );
+
+    const enProceso = novedades.filter(
+        (novedad) => novedad.estado === "En proceso"
+    );
+
+    const cerradas = novedades.filter(
+        (novedad) => novedad.estado === "Cerrada"
+    );
+
+    const abrirNovedad = (novedad) => {
+        navigate(`/novedades/detalle/${novedad.id}`);
+    };
+
+    const renderNovedad = (novedad, textoBoton) => (
+        <article className="role-list-item" key={novedad.id}>
+            <div>
+                <h3>{novedad.elemento || novedad.tipo}</h3>
+                <p>
+                    {novedad.ambiente} · {novedad.tipo}
+                </p>
+                <p>{novedad.descripcion}</p>
+            </div>
+
+            <div className="admin-edificio-novedad-action">
+                <Button onClick={() => abrirNovedad(novedad)}>
+                    {textoBoton}
+                </Button>
+            </div>
+        </article>
+    );
+
     return (
         <div className="role-dashboard-layout">
             <Sidebar />
+
             <main className="role-dashboard-main">
                 <div className="role-dashboard-content">
                     <PageHeader
                         title="Administración del edificio"
-                        description="Supervisa los ambientes, el inventario y las condiciones de infraestructura."
+                        description="Gestiona las novedades, intervenciones y necesidades de mantenimiento de los ambientes."
+                        icon={
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.7"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />
+                            </svg>
+                        }
                     />
 
                     <div className="role-dashboard-welcome">
@@ -23,25 +80,28 @@ function AdminEdificio() {
                     </div>
 
                     <section className="role-dashboard-stats">
-                        <article className="role-stat-card">
-                            <span>Ambientes registrados</span>
-                            <strong>16</strong>
-                            <small>Espacios disponibles en SICA</small>
-                        </article>
                         <article className="role-stat-card warning">
-                            <span>Inventarios incompletos</span>
-                            <strong>3</strong>
-                            <small>Requieren actualización</small>
+                            <span>Novedades pendientes</span>
+                            <strong>{pendientes.length}</strong>
+                            <small>Requieren atención</small>
                         </article>
-                        <article className="role-stat-card danger">
-                            <span>Novedades activas</span>
-                            <strong>4</strong>
-                            <small>Pendientes o en proceso</small>
+
+                        <article className="role-stat-card">
+                            <span>En proceso</span>
+                            <strong>{enProceso.length}</strong>
+                            <small>Intervenciones activas</small>
                         </article>
-                        <article className="role-stat-card info">
-                            <span>Movimientos</span>
-                            <strong>5</strong>
-                            <small>Registros de demostración</small>
+
+                        <article className="role-stat-card">
+                            <span>Novedades cerradas</span>
+                            <strong>{cerradas.length}</strong>
+                            <small>Intervenciones finalizadas</small>
+                        </article>
+
+                        <article className="role-stat-card">
+                            <span>Total de novedades</span>
+                            <strong>{novedades.length}</strong>
+                            <small>Registros disponibles</small>
                         </article>
                     </section>
 
@@ -49,71 +109,51 @@ function AdminEdificio() {
                         <section className="role-panel">
                             <div className="role-panel-header">
                                 <div>
-                                    <h2>Seguimiento de inventarios</h2>
-                                    <p>Ambientes que requieren atención.</p>
+                                    <h2>Pendientes de atención</h2>
+                                    <p>Novedades que necesitan intervención.</p>
                                 </div>
-                                <Button onClick={() => navigate("/inventario")}>
-                                    Ver inventario
-                                </Button>
                             </div>
 
                             <div className="role-list">
-                                <article className="role-list-item">
-                                    <div>
-                                        <h3>Ambiente 103</h3>
-                                        <p>3 elementos pendientes de registro.</p>
+                                {pendientes.length > 0 ? (
+                                    pendientes.map((novedad) =>
+                                        renderNovedad(novedad, "Atender")
+                                    )
+                                ) : (
+                                    <div className="admin-edificio-empty">
+                                        No hay novedades pendientes.
                                     </div>
-                                    <span className="role-status pending">Incompleto</span>
-                                </article>
-                                <article className="role-list-item">
-                                    <div>
-                                        <h3>Ambiente 203</h3>
-                                        <p>4 elementos pendientes de registro.</p>
-                                    </div>
-                                    <span className="role-status pending">Incompleto</span>
-                                </article>
-                                <article className="role-list-item">
-                                    <div>
-                                        <h3>Ambiente 402</h3>
-                                        <p>2 elementos pendientes de registro.</p>
-                                    </div>
-                                    <span className="role-status pending">Incompleto</span>
-                                </article>
+                                )}
                             </div>
                         </section>
 
                         <section className="role-panel">
                             <div className="role-panel-header">
                                 <div>
-                                    <h2>Novedades por atender</h2>
-                                    <p>Reportes que requieren seguimiento.</p>
+                                    <h2>Intervenciones en proceso</h2>
+                                    <p>Novedades que están siendo atendidas.</p>
                                 </div>
                             </div>
+
                             <div className="role-list">
-                                <article className="role-list-item">
-                                    <div>
-                                        <h3>Aire acondicionado</h3>
-                                        <p>Ambiente 101 · Mantenimiento.</p>
+                                {enProceso.length > 0 ? (
+                                    enProceso.map((novedad) =>
+                                        renderNovedad(novedad, "Continuar")
+                                    )
+                                ) : (
+                                    <div className="admin-edificio-empty">
+                                        No hay intervenciones en proceso.
                                     </div>
-                                    <span className="role-status pending">Pendiente</span>
-                                </article>
-                                <article className="role-list-item">
-                                    <div>
-                                        <h3>Proyector</h3>
-                                        <p>Ambiente 102 · Equipamiento.</p>
-                                    </div>
-                                    <span className="role-status alert">En proceso</span>
-                                </article>
-                            </div>
-                            <div className="role-quick-actions">
-                                <Button onClick={() => navigate("/novedades")}>
-                                    Revisar novedades
-                                </Button>
+                                )}
                             </div>
                         </section>
                     </div>
 
-
+                    <div className="role-quick-actions">
+                        <Button onClick={() => navigate("/novedades")}>
+                            Ver todas las novedades
+                        </Button>
+                    </div>
                 </div>
             </main>
         </div>
