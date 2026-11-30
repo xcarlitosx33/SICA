@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -30,51 +31,71 @@ function Login() {
     setCargando(true);
 
     try {
-      const respuesta = await fetch("http://127.0.0.1:8000/api/login/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          num_doc: documento.trim(),
-          password: password,
-        }),
+      // Autenticación mediante el backend de SICA.
+      const respuesta = await api.post("login/", {
+        numero_documento: documento.trim(),
+        password: password,
       });
 
-      const data = await respuesta.json();
+      const data = respuesta.data;
 
-      if (!respuesta.ok) {
-        setMensaje(data.mensaje || "No fue posible iniciar sesión.");
+      // Datos devueltos por LoginView.
+      const { access, refresh, usuario } = data;
+
+      if (!access || !refresh || !usuario) {
+        setMensaje("La respuesta del servidor no contiene los datos de autenticación esperados.");
         return;
       }
 
-      setMensaje(data.mensaje || "Respuesta recibida del servidor.");
+      // Redirección según el rol registrado en PostgreSQL.
+      const rutasPorRol = {
+        "Coordinación Académica": "/dashboard/coordinacion-academica",
+        "Instructor": "/dashboard/instructor",
+        "Director de centro": "/dashboard/director-centro",
+        "Admin edificio": "/dashboard/admin-edificio",
+      };
 
-      if (data.mensaje === "Usuario encontrado") {
-        if (recordarSesion) {
-          sessionStorage.removeItem("sicaSesion");
-          localStorage.setItem("sicaSesion", "recordar");
-        } else {
-          localStorage.removeItem("sicaSesion");
-          sessionStorage.setItem("sicaSesion", "temporal");
-        }
+      const rutaDestino = rutasPorRol[usuario.rol];
 
-          if (data.rol === "Instructor") {
-              navigate("/dashboard/instructor");
-            } else if (data.rol === "Administrador de Edificio") {
-              navigate("/dashboard/admin-edificio");
-            } else if (data.rol === "Director de Centro") {
-              navigate("/dashboard/director-centro");
-            } else if (data.rol === "Coordinación Académica") {
-              navigate("/dashboard/coordinacion-academica");
-            }
+      if (!rutaDestino) {
+        setMensaje("Tu cuenta no tiene un rol con acceso a un panel disponible.");
+        return;
       }
+
+      // Guardar la sesión según la preferencia del usuario.
+      const almacenamiento = recordarSesion? localStorage: sessionStorage;
+
+      const otroAlmacenamiento = recordarSesion? sessionStorage: localStorage;
+
+      // Evitar sesiones anteriores en el otro almacenamiento.
+      otroAlmacenamiento.removeItem("sicaAccess");
+      otroAlmacenamiento.removeItem("sicaRefresh");
+      otroAlmacenamiento.removeItem("sicaUsuario");
+
+      // Guardar tokens y datos del usuario autenticado.
+      almacenamiento.setItem("sicaAccess", access);
+      almacenamiento.setItem("sicaRefresh", refresh);
+      almacenamiento.setItem("sicaUsuario", JSON.stringify(usuario));
+
+      almacenamiento.setItem(
+        "sicaSesion", recordarSesion ? "recordar" : "temporal"
+      );
+
+      // Redirigir al panel correspondiente.
+      navigate(rutaDestino, { replace: true });
+
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
 
-      setMensaje(
-        "No se pudo conectar con el servidor. Comprueba que Django esté ejecutándose."
-      );
+      const datosError = error.response?.data;
+
+      if (datosError) {
+        setMensaje(
+          datosError.error || datosError.mensaje ||"No fue posible iniciar sesión."
+        );
+      } else {
+        setMensaje( "No se pudo conectar con el servidor. Comprueba que Django esté ejecutándose." );
+      }
     } finally {
       setCargando(false);
     }
@@ -86,6 +107,7 @@ function Login() {
       style={{ backgroundImage: `url("${fondoSica}")` }}
     >
       <section className="loginCard">
+
         {/* Panel de identidad de SICA */}
         <aside className="loginBrand">
           <div className="loginBrandContent">
@@ -132,9 +154,12 @@ function Login() {
             </p>
 
             <form onSubmit={login}>
+
               {/* Documento */}
               <div className="loginField">
-                <label htmlFor="documento">Ingresar documento</label>
+                <label htmlFor="documento">
+                  Ingresar documento
+                </label>
 
                 <input
                   id="documento"
@@ -151,7 +176,9 @@ function Login() {
 
               {/* Contraseña */}
               <div className="loginField">
-                <label htmlFor="password">Contraseña</label>
+                <label htmlFor="password">
+                  Contraseña
+                </label>
 
                 <div className="loginPasswordInput">
                   <input
@@ -250,6 +277,7 @@ function Login() {
               >
                 {cargando ? "Ingresando..." : "Iniciar sesión →"}
               </button>
+
             </form>
           </div>
         </section>
