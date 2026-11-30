@@ -289,3 +289,54 @@
         padding: 76px 16px 22px !important;
     }
 }
+
+/* DISTRIBUCION CORRECTA DE TARJETAS */
+.role-dashboard-stats {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 1100px) {
+    .role-dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .role-dashboard-stats {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* EFECTO HOVER DE TARJETAS */
+.role-stat-card {
+    cursor: pointer;
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease !important;
+}
+
+.role-stat-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 8px 20px rgb(24 49 42 / 10%) !important;
+    border-color: #c8d8d0 !important;
+}
+
+.role-stat-card:active {
+    transform: translateY(-1px) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .role-stat-card {
+        transition: none !important;
+    }
+
+    .role-stat-card:hover,
+    .role-stat-card:active {
+        transform: none !important;
+    }
+}
