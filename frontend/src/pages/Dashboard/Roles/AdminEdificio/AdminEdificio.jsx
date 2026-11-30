@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+import "./AdminEdificio.css";
+
 import Sidebar from "../../../../components/Sidebar/Sidebar";
 import PageHeader from "../../../../components/PageHeader/PageHeader";
 import Button from "../../../../components/Button/Button";
@@ -52,7 +55,7 @@ function AdminEdificio() {
     );
 
     return (
-        <div className="role-dashboard-layout">
+        <div className="role-dashboard-layout admin-edificio-dashboard">
             <Sidebar />
 
             <main className="role-dashboard-main">
@@ -73,11 +76,6 @@ function AdminEdificio() {
                             </svg>
                         }
                     />
-
-                    <div className="role-dashboard-welcome">
-                        <h2>Resumen operativo</h2>
-                        <p>Estado general de los espacios y recursos asignados al edificio.</p>
-                    </div>
 
                     <section className="role-dashboard-stats">
                         <article className="role-stat-card warning">
