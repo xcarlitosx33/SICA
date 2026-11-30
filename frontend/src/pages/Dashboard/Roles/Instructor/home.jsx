@@ -83,25 +83,28 @@ function Home() {
 
 
                     <section className="role-dashboard-stats">
-                        <article className="role-stat-card">
+                        <article className="role-stat-card" onClick={() => navigate("/ambientes")}>
                             <span>Ambientes asignados</span>
                             <strong>3</strong>
                             <small>Espacios de esta semana</small>
                         </article>
-                        <article className="role-stat-card danger">
+
+                        <article className="role-stat-card danger" onClick={() => navigate("/novedades")}>
                             <span>Novedades activas</span>
                             <strong>1</strong>
                             <small>Requiere seguimiento</small>
                         </article>
-                        <article className="role-stat-card info">
-                            <span>Bloques académicos</span>
-                            <strong>3</strong>
-                            <small>Programados para hoy</small>
+
+                        <article className="role-stat-card info" onClick={() => navigate("/inventario")}>
+                            <span>Inventario</span>
+                            <strong className="role-stat-card-action">↗</strong>
+                            <small>Equipos y elementos</small>
                         </article>
-                        <article className="role-stat-card warning">
-                            <span>Checklists</span>
-                            <strong>1</strong>
-                            <small>Pendiente de completar</small>
+
+                        <article className="role-stat-card warning" onClick={() => navigate("/movimientos")}>
+                            <span>Movimientos</span>
+                            <strong className="role-stat-card-action">↗</strong>
+                            <small>Registro de movimientos</small>
                         </article>
                     </section>
 

@@ -1,10 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import Button from "../../Button/Button";
-import { movimientos } from "../../../data/movimientos";
 
 import "./MovimientoTable.css";
 
-function MovimientoTable() {
+function MovimientoTable({ movimientos = [] }) {
     const navigate = useNavigate();
 
     function getStatusClass(estado) {
@@ -26,8 +25,7 @@ function MovimientoTable() {
                 </div>
 
                 <div className="movimiento-table-updated">
-                    <span></span>
-                    Actualizado hace 2 min
+                    Datos de consulta
                 </div>
             </div>
 
@@ -123,8 +121,8 @@ function MovimientoTable() {
 
                         {movimientos.length === 0 && (
                             <tr>
-                                <td colSpan="8">
-                                    No hay movimientos registrados.
+                                <td colSpan="8" className="movement-empty-state">
+                                    No se encontraron movimientos con los filtros seleccionados.
                                 </td>
                             </tr>
                         )}
