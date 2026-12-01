@@ -1,6 +1,7 @@
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
-import { ambientes } from "../../../data/ambientes";
+import { obtenerAmbiente } from "../../../services/ambienteService";
 import { novedades } from "../../../data/novedades";
 
 import Sidebar from "../../../components/Sidebar/Sidebar";
@@ -20,12 +21,45 @@ function AmbienteDetalle() {
     const { id } = useParams();
     const navigate = useNavigate();
 
-    const ambiente = ambientes.find((item) => item.id === id);
+    const [ambiente, setAmbiente] = useState(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState("");
 
-    if (!ambiente) {
+    useEffect(() => {
+        cargarAmbiente();
+    }, [id]);
+
+    const cargarAmbiente = async () => {
+        try {
+            setCargando(true);
+            setError("");
+
+            const datos = await obtenerAmbiente(id);
+
+            setAmbiente(datos);
+        } catch (error) {
+            console.error("Error al cargar ambiente:", error);
+            setError("No fue posible cargar la información del ambiente.");
+        } finally {
+            setCargando(false);
+        }
+    };
+
+    if (cargando) {
+        return (
+            <div className="ambiente-detalle-page">
+                <Sidebar />
+                <main className="ambiente-detalle-content">
+                    <p>Cargando información del ambiente...</p>
+                </main>
+            </div>
+        );
+    }
+
+    if (error || !ambiente) {
         return (
             <main>
-                <h1>Ambiente no encontrado</h1>
+                <h1>{error || "Ambiente no encontrado"}</h1>
 
                 <Button
                     type="button"
@@ -61,6 +95,7 @@ function AmbienteDetalle() {
                         </svg>
                     }
                 />
+
                 <div className="ambiente-detalle-container">
                     <AmbienteDetalleHeader ambiente={ambiente} />
 
@@ -72,7 +107,11 @@ function AmbienteDetalle() {
 
                     <AmbienteObservaciones ambiente={ambiente} />
 
-                    <AmbienteNovedades novedades={novedades.filter((item) => item.ambienteId === ambiente.id)} />
+                    <AmbienteNovedades
+                        novedades={novedades.filter(
+                            (item) => item.ambienteId === ambiente.id
+                        )}
+                    />
                 </div>
             </main>
         </div>

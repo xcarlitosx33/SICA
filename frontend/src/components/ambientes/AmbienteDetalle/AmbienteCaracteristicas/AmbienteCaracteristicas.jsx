@@ -8,25 +8,16 @@ function AmbienteCaracteristicas({ ambiente }) {
 
     const caracteristicas = [
         {
-            nombre: "Tablero de vidrio",
-            valor: "Sí",
+            nombre: "Capacidad del ambiente",
+            valor: `${ambiente.capacidad} personas`,
         },
         {
-            nombre: "Puestos de trabajo (PC)",
-            valor: ambiente.capacidad,
+            nombre: "Tipo de ambiente",
+            valor: ambiente.tipo_ambiente || "No especificado",
         },
         {
-            nombre: "Sillas",
-            valor: ambiente.capacidad,
-        },
-        {
-            nombre: "Mesas",
-            valor: ambiente.capacidad,
-        },
-        {
-            nombre: "Televisores (TV)",
-            valor: "4",
-            detalle: "3 fijos · 1 móvil",
+            nombre: "Sede",
+            valor: ambiente.nombre_sede || "No especificada",
         },
     ];
 
@@ -46,10 +37,6 @@ function AmbienteCaracteristicas({ ambiente }) {
                             <span>{caracteristica.nombre}</span>
 
                             <strong>{caracteristica.valor}</strong>
-
-                            {caracteristica.detalle && (
-                                <small>{caracteristica.detalle}</small>
-                            )}
                         </div>
                     </div>
                 ))}

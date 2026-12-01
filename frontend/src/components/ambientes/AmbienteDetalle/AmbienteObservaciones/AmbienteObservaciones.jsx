@@ -1,5 +1,4 @@
 import "./AmbienteObservaciones.css";
-import Button from "../../../../components/Button/Button";
 
 function AmbienteObservaciones({ ambiente }) {
     const observacion =
@@ -15,16 +14,6 @@ function AmbienteObservaciones({ ambiente }) {
             <div className="ambiente-observaciones-card">
                 <div className="ambiente-observacion-item">
                     <p>{observacion}</p>
-                </div>
-
-                <div className="ambiente-observaciones-footer">
-                    <Button
-                        type="button"
-                        variant="primary"
-                    >
-                        <span aria-hidden="true">＋</span>
-                        Agregar observación
-                    </Button>
                 </div>
             </div>
         </section>

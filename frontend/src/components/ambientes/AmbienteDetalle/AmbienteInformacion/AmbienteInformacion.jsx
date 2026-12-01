@@ -1,10 +1,9 @@
 import "./AmbienteInformacion.css";
 
 function AmbienteInformacion({ ambiente }) {
-    const estadoTexto =
-        ambiente.estado === "disponible"
-            ? "Disponible"
-            : "Mantenimiento";
+    const estadoTexto = ambiente.estado ? "Activo" : "Inactivo";
+
+    const estadoClase = ambiente.estado ? "disponible" : "mantenimiento";
 
     return (
         <section className="ambiente-informacion">
@@ -15,17 +14,17 @@ function AmbienteInformacion({ ambiente }) {
             <div className="ambiente-informacion-card">
                 <div className="ambiente-info-item">
                     <span>Número</span>
-                    <strong>{ambiente.numero}</strong>
+                    <strong>{ambiente.numero_ambiente}</strong>
                 </div>
 
                 <div className="ambiente-info-item">
                     <span>Piso</span>
-                    <strong>{ambiente.piso}</strong>
+                    <strong>—</strong>
                 </div>
 
                 <div className="ambiente-info-item">
                     <span>Sede</span>
-                    <strong>{ambiente.sede}</strong>
+                    <strong>{ambiente.nombre_sede || "—"}</strong>
                 </div>
 
                 <div className="ambiente-info-item">
@@ -35,13 +34,13 @@ function AmbienteInformacion({ ambiente }) {
 
                 <div className="ambiente-info-item">
                     <span>Tipo</span>
-                    <strong>{ambiente.tipo || "—"}</strong>
+                    <strong>{ambiente.tipo_ambiente || "—"}</strong>
                 </div>
 
                 <div className="ambiente-info-item">
                     <span>Estado</span>
 
-                    <strong className={`ambiente-info-status ${ambiente.estado}`}>
+                    <strong className={`ambiente-info-status ${estadoClase}`}>
                         <span
                             className="ambiente-info-status-dot"
                             aria-hidden="true"

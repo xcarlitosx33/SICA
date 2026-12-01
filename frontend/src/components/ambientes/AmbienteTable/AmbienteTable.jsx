@@ -1,10 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import Button from "../../Button/Button";
-
 import "./AmbienteTable.css";
-import { ambientes } from "../../../data/ambientes";
 
-function AmbienteTable() {
+function AmbienteTable({ ambientes = [] }) {
     const navigate = useNavigate();
 
     return (
@@ -14,8 +12,7 @@ function AmbienteTable() {
                     <thead>
                         <tr>
                             <th>Ambiente</th>
-                            <th>Nombre</th>
-                            <th>Piso</th>
+                            <th>Tipo</th>
                             <th>Sede</th>
                             <th>Estado</th>
                             <th>Capacidad</th>
@@ -24,35 +21,54 @@ function AmbienteTable() {
                     </thead>
 
                     <tbody>
-                        {ambientes.map((ambiente) => (
-                            <tr key={ambiente.id}>
-                                <td>{ambiente.numero}</td>
-                                <td>{ambiente.nombre}</td>
-                                <td>{ambiente.piso}</td>
-                                <td>{ambiente.sede}</td>
-                                <td>
-                                    <span
-                                        className={`ambiente-status ${ambiente.estado}`}
-                                    >
-                                        {ambiente.estado === "disponible"
-                                            ? "Disponible"
-                                            : "Mantenimiento"}
-                                    </span>
-                                </td>
-                                <td>{ambiente.capacidad}</td>
-
-                                <td>
-                                    <Button
-                                        type="button"
-                                        variant="primary"
-                                        className="ambiente-detail-button"
-                                        onClick={() => navigate(`/ambientes/Detalle/${ambiente.id}`)}
-                                    >
-                                        Ver detalle ›
-                                    </Button>
+                        {ambientes.length === 0 ? (
+                            <tr>
+                                <td colSpan="6">
+                                    No hay ambientes registrados.
                                 </td>
                             </tr>
-                        ))}
+                        ) : (
+                            ambientes.map((ambiente) => (
+                                <tr key={ambiente.id}>
+                                    <td>{ambiente.numero_ambiente}</td>
+
+                                    <td>{ambiente.tipo_ambiente}</td>
+
+                                    <td>{ambiente.nombre_sede}</td>
+
+                                    <td>
+                                        <span
+                                            className={`ambiente-status ${
+                                                ambiente.estado
+                                                    ? "disponible"
+                                                    : "mantenimiento"
+                                            }`}
+                                        >
+                                            {ambiente.estado
+                                                ? "Activo"
+                                                : "Inactivo"}
+                                        </span>
+                                    </td>
+
+                                    <td>{ambiente.capacidad}</td>
+
+                                    <td>
+                                        <Button
+                                            type="button"
+                                            variant="primary"
+                                            className="ambiente-detail-button"
+                                            onClick={() =>
+                                                navigate(
+                                                    `/ambientes/Detalle/${ambiente.id}`
+                                                )
+                                            }
+                                        >
+                                            Ver detalle ›
+                                        </Button>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
                     </tbody>
                 </table>
             </div>
