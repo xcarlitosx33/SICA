@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 
 import "./Ambientes.css";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -6,7 +7,67 @@ import AmbienteSummary from "../../components/ambientes/AmbienteSummary/Ambiente
 import AmbienteFilters from "../../components/ambientes/AmbienteFilters/AmbienteFilters";
 import AmbienteTable from "../../components/ambientes/AmbienteTable/AmbienteTable";
 
+import { obtenerAmbientes } from "../../services/ambienteService";
+
 function Ambientes() {
+    const [ambientes, setAmbientes] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState("");
+
+    const [busqueda, setBusqueda] = useState("");
+    const [estadoFiltro, setEstadoFiltro] = useState("");
+    const [sedeFiltro, setSedeFiltro] = useState("");
+
+    useEffect(() => {
+        cargarAmbientes();
+    }, []);
+
+    const cargarAmbientes = async () => {
+        try {
+            setCargando(true);
+            setError("");
+
+            const datos = await obtenerAmbientes();
+
+            setAmbientes(Array.isArray(datos) ? datos : datos.results || []);
+        } catch (error) {
+            console.error("Error al cargar ambientes:", error);
+            setError("No fue posible cargar los ambientes.");
+        } finally {
+            setCargando(false);
+        }
+    };
+
+    const sedes = [
+        ...new Set(
+            ambientes
+                .map((ambiente) => ambiente.nombre_sede)
+                .filter(Boolean)
+        ),
+    ];
+
+    const ambientesFiltrados = ambientes.filter((ambiente) => {
+        const coincideBusqueda = ambiente.numero_ambiente
+            .toLowerCase()
+            .includes(busqueda.toLowerCase());
+
+        const coincideEstado =
+            estadoFiltro === "" ||
+            (estadoFiltro === "activo" && ambiente.estado === true) ||
+            (estadoFiltro === "inactivo" && ambiente.estado === false);
+
+        const coincideSede =
+            sedeFiltro === "" || ambiente.nombre_sede === sedeFiltro;
+
+        return coincideBusqueda && coincideEstado && coincideSede;
+    });
+
+    const limpiarFiltros = () => {
+        setBusqueda("");
+        setEstadoFiltro("");
+        setSedeFiltro("");
+    };
+
     return (
         <div className="ambientes-layout">
             <Sidebar />
@@ -32,9 +93,28 @@ function Ambientes() {
                         }
                     />
 
-                    <AmbienteSummary />
-                    <AmbienteFilters />
-                    <AmbienteTable />
+                    {cargando ? (
+                        <p>Cargando ambientes...</p>
+                    ) : error ? (
+                        <p>{error}</p>
+                    ) : (
+                        <>
+                            <AmbienteSummary ambientes={ambientes} />
+
+                            <AmbienteFilters
+                                busqueda={busqueda}
+                                setBusqueda={setBusqueda}
+                                estadoFiltro={estadoFiltro}
+                                setEstadoFiltro={setEstadoFiltro}
+                                sedeFiltro={sedeFiltro}
+                                setSedeFiltro={setSedeFiltro}
+                                sedes={sedes}
+                                limpiarFiltros={limpiarFiltros}
+                            />
+
+                            <AmbienteTable ambientes={ambientesFiltrados} />
+                        </>
+                    )}
                 </div>
             </main>
         </div>

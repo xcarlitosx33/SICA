@@ -1,63 +1,39 @@
 
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import useAuth from "../../hooks/useAuth";
+import { useAuthContext } from "../../context/AuthContext";
 import "./Sidebar.css";
 
 import logoSICA from "../../assets/imagenes/Logo-SICA.png";
 
 const ROLES = {
-    instructor: {
+    "Instructor": {
         name: "Instructor",
-        path: "/dashboard/instructor",
         menu: [
             { label: "Panel del instructor", path: "/dashboard/instructor", icon: "home", end: true },
             { label: "Ambientes", path: "/ambientes", icon: "building" },
             { label: "Inventario", path: "/inventario", icon: "inventory" },
             { label: "Novedades", path: "/novedades", icon: "alert" },
             { label: "Movimientos", path: "/movimientos", icon: "movement" },
+            { label: "Programación", path: "/programacion", icon: "schedule" },
         ],
     },
 
-    administrador: {
+    "Admin edificio": {
         name: "Administrador del edificio",
-        path: "/dashboard/admin-edificio",
         menu: [
-            {
-                label: "Inicio",
-                path: "/dashboard/admin-edificio",
-                icon: "home",
-                end: true
-            },
-            {
-                label: "Novedades",
-                path: "/novedades",
-                icon: "alert"
-            },
+            { label: "Inicio", path: "/dashboard/admin-edificio", icon: "home", end: true },
+            { label: "Novedades", path: "/novedades", icon: "alert" },
         ],
     },
 
-    coordinacion: {
+    "Coordinación Académica": {
         name: "Coordinación académica",
-        path: "/dashboard/coordinacion-academica",
         menu: [
-            {
-                label: "Inicio",
-                path: "/dashboard/coordinacion-academica",
-                icon: "home",
-                end: true
-            },
-
-            {
-                label: "Programación",
-                path: "/programacion",
-                icon: "schedule",
-            },
-            {
-                label: "Gestión de roles",
-                path: "/gestion-roles",
-                icon: "shieldUser",
-            },
+            { label: "Inicio", path: "/dashboard/coordinacion-academica", icon: "home", end: true },
+            { label: "Programación", path: "/programacion", icon: "schedule" },
+            { label: "Gestión de roles", path: "/gestion-roles", icon: "shieldUser" },
             { label: "Ambientes", path: "/ambientes", icon: "building" },
             { label: "Inventario", path: "/inventario", icon: "inventory" },
             { label: "Novedades", path: "/novedades", icon: "alert" },
@@ -65,9 +41,8 @@ const ROLES = {
         ],
     },
 
-    director: {
+    "Director de centro": {
         name: "Director de centro",
-        path: "/dashboard/director-centro",
         menu: [
             { label: "Inicio", path: "/dashboard/director-centro", icon: "home", end: true },
             { label: "Ambientes", path: "/ambientes", icon: "building" },
@@ -142,41 +117,25 @@ const ICONS = {
     ),
 
     menu: <path d="M4 6h16M4 12h16M4 18h16" />,
-
     close: <path d="m18 6-12 12M6 6l12 12" />,
-
-    chevron: <path d="m7 10 5 5 5-5" />,
 };
 
-function Sidebar({ userName = "Usuario del SENA", onLogout }) {
+function Sidebar() {
     const location = useLocation();
-    const navigate = useNavigate();
     const { logout } = useAuth();
+    const { usuario } = useAuthContext();
 
-    const [role, setRole] = useState(() =>
-        localStorage.getItem("sicaRolDemo") || "director"
-    );
-
-    const [roleOpen, setRoleOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
 
-    const currentRole = ROLES[role] || ROLES.director;
-
-    useEffect(() => {
-        localStorage.setItem("sicaRolDemo", role);
-    }, [role]);
-
     useEffect(() => {
         setMenuOpen(false);
-        setRoleOpen(false);
     }, [location.pathname]);
 
     useEffect(() => {
         function handleEscape(event) {
             if (event.key === "Escape") {
                 setMenuOpen(false);
-                setRoleOpen(false);
             }
         }
 
@@ -184,6 +143,15 @@ function Sidebar({ userName = "Usuario del SENA", onLogout }) {
 
         return () => window.removeEventListener("keydown", handleEscape);
     }, []);
+
+    const rolUsuario = usuario?.rol;
+    const currentRole = ROLES[rolUsuario];
+
+    const userName =
+        usuario?.nombre ||
+        usuario?.nombre_completo ||
+        usuario?.first_name ||
+        "Usuario del SENA";
 
     function renderIcon(name) {
         return (
@@ -207,15 +175,10 @@ function Sidebar({ userName = "Usuario del SENA", onLogout }) {
             return location.pathname === item.path;
         }
 
-        return location.pathname === item.path ||
-            location.pathname.startsWith(`${item.path}/`);
-    }
-
-    function changeRole(nextRole) {
-        setRole(nextRole);
-        setRoleOpen(false);
-        setMenuOpen(false);
-        navigate(ROLES[nextRole].path);
+        return (
+            location.pathname === item.path ||
+            location.pathname.startsWith(`${item.path}/`)
+        );
     }
 
     async function handleLogout() {
@@ -224,16 +187,16 @@ function Sidebar({ userName = "Usuario del SENA", onLogout }) {
         setLoggingOut(true);
 
         try {
-            if (typeof onLogout === "function") {
-                await onLogout();
-            }
-
             logout();
         } catch (error) {
             console.error("Error al cerrar sesión:", error);
         } finally {
             setLoggingOut(false);
         }
+    }
+
+    if (!currentRole) {
+        return null;
     }
 
     return (
@@ -289,42 +252,15 @@ function Sidebar({ userName = "Usuario del SENA", onLogout }) {
                 </nav>
 
                 <div className="sidebar-bottom">
-                    <div className="sidebar-role-wrapper">
-                        <button
-                            type="button"
-                            className={`sidebar-user ${roleOpen ? "role-open" : ""}`}
-                            onClick={() => setRoleOpen(!roleOpen)}
-                            aria-expanded={roleOpen}
-                        >
-                            <div className="sidebar-avatar">
-                                {userName.trim().charAt(0).toUpperCase() || "U"}
-                            </div>
+                    <div className="sidebar-user">
+                        <div className="sidebar-avatar">
+                            {userName.charAt(0).toUpperCase()}
+                        </div>
 
-                            <div className="sidebar-user-info">
-                                <strong>{userName}</strong>
-                                <span>{currentRole.name}</span>
-                            </div>
-
-                            {renderIcon("chevron")}
-                        </button>
-
-                        {roleOpen && (
-                            <div className="sidebar-role-menu">
-                                <p>CAMBIAR DE ROL</p>
-
-                                {Object.entries(ROLES).map(([key, item]) => (
-                                    <button
-                                        type="button"
-                                        key={key}
-                                        className={role === key ? "selected" : ""}
-                                        onClick={() => changeRole(key)}
-                                    >
-                                        <span>{item.name}</span>
-                                        {role === key && <span>✓</span>}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                        <div className="sidebar-user-info">
+                            <strong>{userName}</strong>
+                            <span>{currentRole.name}</span>
+                        </div>
                     </div>
 
                     <button

@@ -1,3 +1,8 @@
 from django.shortcuts import render
+from rest_framework import viewsets
+from .models import Novedad
+from .serializers import NovedadSerializer
 
-# Create your views here.
+class NovedadViewSet(viewsets.ModelViewSet):
+    queryset = Novedad.objects.all()
+    serializer_class = NovedadSerializer

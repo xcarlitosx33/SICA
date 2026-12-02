@@ -3,7 +3,7 @@ import "./AmbienteDescripcion.css";
 function AmbienteDescripcion({ ambiente }) {
     const descripcion =
         ambiente.descripcion ||
-        "Ambiente destinado al desarrollo de actividades de formación, prácticas y trabajo académico relacionadas con el área de formación.";
+        "No hay una descripción registrada para este ambiente.";
 
     return (
         <section className="ambiente-descripcion">

@@ -1,16 +1,16 @@
 
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuthContext } from "../context/AuthContext";
 
 function useAuth() {
     const navigate = useNavigate();
+    const { cerrarSesion } = useAuthContext();
 
     const logout = useCallback(() => {
-        localStorage.removeItem("sicaSesion");
-        sessionStorage.removeItem("sicaSesion");
-
+        cerrarSesion();
         navigate("/", { replace: true });
-    }, [navigate]);
+    }, [cerrarSesion, navigate]);
 
     return {
         logout,

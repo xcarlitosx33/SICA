@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -5,11 +6,13 @@ import fondoSica from "../../../assets/imagenes/fondo_sica.png";
 import logoSica from "../../../assets/imagenes/Logo-Login.png";
 
 import api from "../../../services/api.js";
+import { useAuthContext } from "../../../context/AuthContext";
 
 import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
+  const { iniciarSesion } = useAuthContext();
 
   const [documento, setDocumento] = useState("");
   const [password, setPassword] = useState("");
@@ -18,67 +21,79 @@ function Login() {
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(false);
 
-  async function login(evento) {
+
+async function login(evento) {
     evento.preventDefault();
     setMensaje("");
 
     if (!documento.trim() || !password) {
-      setMensaje("Ingresa tu documento y tu contraseña.");
-      return;
+        setMensaje("Ingresa tu documento y tu contraseña.");
+        return;
     }
 
     setCargando(true);
 
     try {
-      const respuesta = await fetch("http://127.0.0.1:8000/api/login/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          num_doc: documento.trim(),
-          password: password,
-        }),
-      });
+        const respuesta = await api.post("login/", {
+            numero_documento: documento.trim(),
+            password,
+        });
 
-      const data = await respuesta.json();
+        const { access, refresh, usuario } = respuesta.data;
 
-      if (!respuesta.ok) {
-        setMensaje(data.mensaje || "No fue posible iniciar sesión.");
-        return;
-      }
-
-      setMensaje(data.mensaje || "Respuesta recibida del servidor.");
-
-      if (data.mensaje === "Usuario encontrado") {
-        if (recordarSesion) {
-          sessionStorage.removeItem("sicaSesion");
-          localStorage.setItem("sicaSesion", "recordar");
-        } else {
-          localStorage.removeItem("sicaSesion");
-          sessionStorage.setItem("sicaSesion", "temporal");
+        if (!access || !refresh || !usuario) {
+            setMensaje(
+                "La respuesta del servidor no contiene los datos de autenticación esperados."
+            );
+            return;
         }
 
-          if (data.rol === "Instructor") {
-              navigate("/dashboard/instructor");
-            } else if (data.rol === "Administrador de Edificio") {
-              navigate("/dashboard/admin-edificio");
-            } else if (data.rol === "Director de Centro") {
-              navigate("/dashboard/director-centro");
-            } else if (data.rol === "Coordinación Académica") {
-              navigate("/dashboard/coordinacion-academica");
-            }
-      }
-    } catch (error) {
-      console.error("Error al iniciar sesión:", error);
+        const rutasPorRol = {
+            "Coordinación Académica": "/dashboard/coordinacion-academica",
+            "Instructor": "/dashboard/instructor",
+            "Director de centro": "/dashboard/director-centro",
+            "Admin edificio": "/dashboard/admin-edificio",
+        };
 
-      setMensaje(
-        "No se pudo conectar con el servidor. Comprueba que Django esté ejecutándose."
-      );
+        const rutaDestino = rutasPorRol[usuario.rol];
+
+        if (!rutaDestino) {
+            setMensaje(
+                "Tu cuenta no tiene un rol con acceso a un panel disponible."
+            );
+            return;
+        }
+
+        // Centralizar el almacenamiento de la sesión.
+        iniciarSesion(
+            { access, refresh, usuario },
+            recordarSesion
+        );
+
+        // Redirigir según el rol del usuario.
+        navigate(rutaDestino, { replace: true });
+
+    } catch (error) {
+        console.error("Error al iniciar sesión:", error);
+
+        const datosError = error.response?.data;
+
+        if (datosError) {
+            setMensaje(
+                datosError.error ||
+                datosError.mensaje ||
+                "No fue posible iniciar sesión."
+            );
+        } else {
+            setMensaje(
+                "No se pudo conectar con el servidor. Comprueba que Django esté ejecutándose."
+            );
+        }
     } finally {
-      setCargando(false);
+        setCargando(false);
     }
-  }
+}
+
 
   return (
     <main
@@ -86,6 +101,7 @@ function Login() {
       style={{ backgroundImage: `url("${fondoSica}")` }}
     >
       <section className="loginCard">
+
         {/* Panel de identidad de SICA */}
         <aside className="loginBrand">
           <div className="loginBrandContent">
@@ -132,9 +148,12 @@ function Login() {
             </p>
 
             <form onSubmit={login}>
+
               {/* Documento */}
               <div className="loginField">
-                <label htmlFor="documento">Ingresar documento</label>
+                <label htmlFor="documento">
+                  Ingresar documento
+                </label>
 
                 <input
                   id="documento"
@@ -151,7 +170,9 @@ function Login() {
 
               {/* Contraseña */}
               <div className="loginField">
-                <label htmlFor="password">Contraseña</label>
+                <label htmlFor="password">
+                  Contraseña
+                </label>
 
                 <div className="loginPasswordInput">
                   <input
@@ -250,6 +271,7 @@ function Login() {
               >
                 {cargando ? "Ingresando..." : "Iniciar sesión →"}
               </button>
+
             </form>
           </div>
         </section>

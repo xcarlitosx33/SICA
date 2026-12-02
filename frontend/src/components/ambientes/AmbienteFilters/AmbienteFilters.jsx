@@ -1,8 +1,16 @@
-
 import Button from "../../Button/Button";
 import "./AmbienteFilters.css";
 
-function AmbienteFilters() {
+function AmbienteFilters({
+    busqueda,
+    setBusqueda,
+    estadoFiltro,
+    setEstadoFiltro,
+    sedeFiltro,
+    setSedeFiltro,
+    sedes,
+    limpiarFiltros,
+}) {
     return (
         <section className="ambiente-filters">
             <div className="filter-group">
@@ -14,6 +22,8 @@ function AmbienteFilters() {
                     id="buscar-ambiente"
                     type="text"
                     placeholder="Número del ambiente"
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
                 />
             </div>
 
@@ -22,10 +32,14 @@ function AmbienteFilters() {
                     Estado
                 </label>
 
-                <select id="estado-ambiente" defaultValue="">
+                <select
+                    id="estado-ambiente"
+                    value={estadoFiltro}
+                    onChange={(e) => setEstadoFiltro(e.target.value)}
+                >
                     <option value="">Todos</option>
-                    <option value="disponible">Disponible</option>
-                    <option value="mantenimiento">En mantenimiento</option>
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
                 </select>
             </div>
 
@@ -34,32 +48,26 @@ function AmbienteFilters() {
                     Sede
                 </label>
 
-                <select id="sede-ambiente" defaultValue="">
+                <select
+                    id="sede-ambiente"
+                    value={sedeFiltro}
+                    onChange={(e) => setSedeFiltro(e.target.value)}
+                >
                     <option value="">Todas</option>
-                    <option value="principal">Sede Ciudad Verde</option>
-                    <option value="sibate">Sede Sibaté</option>
+
+                    {sedes.map((sede) => (
+                        <option key={sede} value={sede}>
+                            {sede}
+                        </option>
+                    ))}
                 </select>
             </div>
-
-            <div className="filter-group">
-                <label htmlFor="piso-ambiente">
-                    Piso
-                </label>
-
-                <select id="piso-ambiente" defaultValue="">
-                    <option value="">Todos los pisos</option>
-                    <option value="1">Piso 1</option>
-                    <option value="2">Piso 2</option>
-                    <option value="3">Piso 3</option>
-                    <option value="4">Piso 4</option>
-                </select>
-            </div>
-
 
             <Button
                 type="button"
                 variant="primary"
                 className="clear-filters-button"
+                onClick={limpiarFiltros}
             >
                 Limpiar filtros
             </Button>
