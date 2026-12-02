@@ -6,11 +6,13 @@ import fondoSica from "../../../assets/imagenes/fondo_sica.png";
 import logoSica from "../../../assets/imagenes/Logo-Login.png";
 
 import api from "../../../services/api.js";
+import { useAuthContext } from "../../../context/AuthContext";
 
 import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
+  const { iniciarSesion } = useAuthContext();
 
   const [documento, setDocumento] = useState("");
   const [password, setPassword] = useState("");
@@ -19,87 +21,79 @@ function Login() {
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(false);
 
-  async function login(evento) {
+
+async function login(evento) {
     evento.preventDefault();
     setMensaje("");
 
     if (!documento.trim() || !password) {
-      setMensaje("Ingresa tu documento y tu contraseña.");
-      return;
+        setMensaje("Ingresa tu documento y tu contraseña.");
+        return;
     }
 
     setCargando(true);
 
     try {
-      // Autenticación mediante el backend de SICA.
-      const respuesta = await api.post("login/", {
-        numero_documento: documento.trim(),
-        password: password,
-      });
+        const respuesta = await api.post("login/", {
+            numero_documento: documento.trim(),
+            password,
+        });
 
-      const data = respuesta.data;
+        const { access, refresh, usuario } = respuesta.data;
 
-      // Datos devueltos por LoginView.
-      const { access, refresh, usuario } = data;
+        if (!access || !refresh || !usuario) {
+            setMensaje(
+                "La respuesta del servidor no contiene los datos de autenticación esperados."
+            );
+            return;
+        }
 
-      if (!access || !refresh || !usuario) {
-        setMensaje("La respuesta del servidor no contiene los datos de autenticación esperados.");
-        return;
-      }
+        const rutasPorRol = {
+            "Coordinación Académica": "/dashboard/coordinacion-academica",
+            "Instructor": "/dashboard/instructor",
+            "Director de centro": "/dashboard/director-centro",
+            "Admin edificio": "/dashboard/admin-edificio",
+        };
 
-      // Redirección según el rol registrado en PostgreSQL.
-      const rutasPorRol = {
-        "Coordinación Académica": "/dashboard/coordinacion-academica",
-        "Instructor": "/dashboard/instructor",
-        "Director de centro": "/dashboard/director-centro",
-        "Admin edificio": "/dashboard/admin-edificio",
-      };
+        const rutaDestino = rutasPorRol[usuario.rol];
 
-      const rutaDestino = rutasPorRol[usuario.rol];
+        if (!rutaDestino) {
+            setMensaje(
+                "Tu cuenta no tiene un rol con acceso a un panel disponible."
+            );
+            return;
+        }
 
-      if (!rutaDestino) {
-        setMensaje("Tu cuenta no tiene un rol con acceso a un panel disponible.");
-        return;
-      }
+        // Centralizar el almacenamiento de la sesión.
+        iniciarSesion(
+            { access, refresh, usuario },
+            recordarSesion
+        );
 
-      // Guardar la sesión según la preferencia del usuario.
-      const almacenamiento = recordarSesion? localStorage: sessionStorage;
-
-      const otroAlmacenamiento = recordarSesion? sessionStorage: localStorage;
-
-      // Evitar sesiones anteriores en el otro almacenamiento.
-      otroAlmacenamiento.removeItem("sicaAccess");
-      otroAlmacenamiento.removeItem("sicaRefresh");
-      otroAlmacenamiento.removeItem("sicaUsuario");
-
-      // Guardar tokens y datos del usuario autenticado.
-      almacenamiento.setItem("sicaAccess", access);
-      almacenamiento.setItem("sicaRefresh", refresh);
-      almacenamiento.setItem("sicaUsuario", JSON.stringify(usuario));
-
-      almacenamiento.setItem(
-        "sicaSesion", recordarSesion ? "recordar" : "temporal"
-      );
-
-      // Redirigir al panel correspondiente.
-      navigate(rutaDestino, { replace: true });
+        // Redirigir según el rol del usuario.
+        navigate(rutaDestino, { replace: true });
 
     } catch (error) {
-      console.error("Error al iniciar sesión:", error);
+        console.error("Error al iniciar sesión:", error);
 
-      const datosError = error.response?.data;
+        const datosError = error.response?.data;
 
-      if (datosError) {
-        setMensaje(
-          datosError.error || datosError.mensaje ||"No fue posible iniciar sesión."
-        );
-      } else {
-        setMensaje( "No se pudo conectar con el servidor. Comprueba que Django esté ejecutándose." );
-      }
+        if (datosError) {
+            setMensaje(
+                datosError.error ||
+                datosError.mensaje ||
+                "No fue posible iniciar sesión."
+            );
+        } else {
+            setMensaje(
+                "No se pudo conectar con el servidor. Comprueba que Django esté ejecutándose."
+            );
+        }
     } finally {
-      setCargando(false);
+        setCargando(false);
     }
-  }
+}
+
 
   return (
     <main
