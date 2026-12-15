@@ -22,77 +22,77 @@ function Login() {
   const [cargando, setCargando] = useState(false);
 
 
-async function login(evento) {
+  async function login(evento) {
     evento.preventDefault();
     setMensaje("");
 
     if (!documento.trim() || !password) {
-        setMensaje("Ingresa tu documento y tu contraseña.");
-        return;
+      setMensaje("Ingresa tu documento y tu contraseña.");
+      return;
     }
 
     setCargando(true);
 
     try {
-        const respuesta = await api.post("login/", {
-            numero_documento: documento.trim(),
-            password,
-        });
+      const respuesta = await api.post("login/", {
+        numero_documento: documento.trim(),
+        password,
+      });
 
-        const { access, refresh, usuario } = respuesta.data;
+      const { access, refresh, usuario } = respuesta.data;
 
-        if (!access || !refresh || !usuario) {
-            setMensaje(
-                "La respuesta del servidor no contiene los datos de autenticación esperados."
-            );
-            return;
-        }
-
-        const rutasPorRol = {
-            "Coordinación Académica": "/dashboard/coordinacion-academica",
-            "Instructor": "/dashboard/instructor",
-            "Director de centro": "/dashboard/director-centro",
-            "Admin edificio": "/dashboard/admin-edificio",
-        };
-
-        const rutaDestino = rutasPorRol[usuario.rol];
-
-        if (!rutaDestino) {
-            setMensaje(
-                "Tu cuenta no tiene un rol con acceso a un panel disponible."
-            );
-            return;
-        }
-
-        // Centralizar el almacenamiento de la sesión.
-        iniciarSesion(
-            { access, refresh, usuario },
-            recordarSesion
+      if (!access || !refresh || !usuario) {
+        setMensaje(
+          "La respuesta del servidor no contiene los datos de autenticación esperados."
         );
+        return;
+      }
 
-        // Redirigir según el rol del usuario.
-        navigate(rutaDestino, { replace: true });
+      const rutasPorRol = {
+        "COORDINACIÓN ACADÉMICA": "/dashboard/coordinacion-academica",
+        "INSTRUCTOR": "/dashboard/instructor",
+        "DIRECTOR DE CENTRO": "/dashboard/director-centro",
+        "ADMIN EDIFICIO": "/dashboard/admin-edificio",
+      };
+
+      const rutaDestino = rutasPorRol[usuario.rol?.trim().toUpperCase()];
+
+      if (!rutaDestino) {
+        setMensaje(
+          "Tu cuenta no tiene un rol con acceso a un panel disponible."
+        );
+        return;
+      }
+
+      // Centralizar el almacenamiento de la sesión.
+      iniciarSesion(
+        { access, refresh, usuario },
+        recordarSesion
+      );
+
+      // Redirigir según el rol del usuario.
+      navigate(rutaDestino, { replace: true });
 
     } catch (error) {
-        console.error("Error al iniciar sesión:", error);
+      console.error("Error al iniciar sesión:", error);
 
-        const datosError = error.response?.data;
+      const datosError = error.response?.data;
 
-        if (datosError) {
-            setMensaje(
-                datosError.error ||
-                datosError.mensaje ||
-                "No fue posible iniciar sesión."
-            );
-        } else {
-            setMensaje(
-                "No se pudo conectar con el servidor. Comprueba que Django esté ejecutándose."
-            );
-        }
+      if (datosError) {
+        setMensaje(
+          datosError.error ||
+          datosError.mensaje ||
+          "No fue posible iniciar sesión."
+        );
+      } else {
+        setMensaje(
+          "No se pudo conectar con el servidor. Comprueba que Django esté ejecutándose."
+        );
+      }
     } finally {
-        setCargando(false);
+      setCargando(false);
     }
-}
+  }
 
 
   return (
