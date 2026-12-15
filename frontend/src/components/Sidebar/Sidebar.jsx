@@ -7,8 +7,9 @@ import "./Sidebar.css";
 
 import logoSICA from "../../assets/imagenes/Logo-SICA.png";
 
+
 const ROLES = {
-    "Instructor": {
+    "INSTRUCTOR": {
         name: "Instructor",
         menu: [
             { label: "Panel del instructor", path: "/dashboard/instructor", icon: "home", end: true },
@@ -20,7 +21,7 @@ const ROLES = {
         ],
     },
 
-    "Admin edificio": {
+    "ADMIN EDIFICIO": {
         name: "Administrador del edificio",
         menu: [
             { label: "Inicio", path: "/dashboard/admin-edificio", icon: "home", end: true },
@@ -28,7 +29,7 @@ const ROLES = {
         ],
     },
 
-    "Coordinación Académica": {
+    "COORDINACIÓN ACADÉMICA": {
         name: "Coordinación académica",
         menu: [
             { label: "Inicio", path: "/dashboard/coordinacion-academica", icon: "home", end: true },
@@ -41,7 +42,7 @@ const ROLES = {
         ],
     },
 
-    "Director de centro": {
+    "DIRECTOR DE CENTRO": {
         name: "Director de centro",
         menu: [
             { label: "Inicio", path: "/dashboard/director-centro", icon: "home", end: true },
@@ -51,6 +52,7 @@ const ROLES = {
         ],
     },
 };
+
 
 const ICONS = {
     home: (
@@ -144,7 +146,7 @@ function Sidebar() {
         return () => window.removeEventListener("keydown", handleEscape);
     }, []);
 
-    const rolUsuario = usuario?.rol;
+    const rolUsuario = usuario?.rol?.trim().toUpperCase();
     const currentRole = ROLES[rolUsuario];
 
     const userName =
