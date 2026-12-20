@@ -1,11 +1,11 @@
 from rest_framework import serializers
 from ambientes.models import Ambiente_formacion
-from .models import Categoria_Objeto, Tipo_objeto, Elemento
+from .models import CategoriaObjeto, TipoObjeto, Elemento
 
 
 class CategoriaObjetoSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Categoria_Objeto
+        model = CategoriaObjeto
         fields = ["id", "nombre_categoria", "descripcion"]
 
 
@@ -17,7 +17,7 @@ class TipoObjetoSerializer(serializers.ModelSerializer):
     )
 
     class Meta:
-        model = Tipo_objeto
+        model = TipoObjeto
         fields = [
             "id",
             "categoria",

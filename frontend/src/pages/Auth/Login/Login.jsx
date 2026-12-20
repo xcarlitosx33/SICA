@@ -55,7 +55,7 @@ function Login() {
         "ADMIN EDIFICIO": "/dashboard/admin-edificio",
       };
 
-      const rutaDestino = rutasPorRol[usuario.rol];
+      const rutaDestino = rutasPorRol[usuario.rol?.trim().toUpperCase()];
 
       if (!rutaDestino) {
         setMensaje(

@@ -130,6 +130,9 @@ function Sidebar() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
 
+    const rolUsuario = usuario?.rol?.trim().toUpperCase();
+    const currentRole = ROLES[rolUsuario];
+
     useEffect(() => {
         setMenuOpen(false);
     }, [location.pathname]);
