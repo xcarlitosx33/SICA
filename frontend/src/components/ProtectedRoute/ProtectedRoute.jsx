@@ -11,22 +11,24 @@ const RUTAS_POR_ROL = {
 function ProtectedRoute({ children, allowedRoles = [] }) {
     const { usuario, isAuthenticated } = useAuthContext();
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !usuario) {
         return <Navigate to="/" replace />;
     }
 
-    const rolUsuario = usuario?.rol?.trim().toUpperCase();
+    const rolUsuario = usuario.rol?.trim().toUpperCase();
     const rutaPropia = RUTAS_POR_ROL[rolUsuario];
 
     if (!rutaPropia) {
         return <Navigate to="/" replace />;
     }
 
+    const rolesPermitidos = allowedRoles.map(
+        (rol) => rol.trim().toUpperCase()
+    );
+
     if (
-        allowedRoles.length > 0 &&
-        !allowedRoles.some(
-            (rol) => rol.trim().toUpperCase() === rolUsuario
-        )
+        rolesPermitidos.length > 0 &&
+        !rolesPermitidos.includes(rolUsuario)
     ) {
         return <Navigate to={rutaPropia} replace />;
     }

@@ -149,6 +149,8 @@ function Sidebar() {
         return () => window.removeEventListener("keydown", handleEscape);
     }, []);
 
+    const rolUsuario = usuario?.rol?.trim().toUpperCase();
+    const currentRole = ROLES[rolUsuario];
 
     const userName =
         usuario?.nombre ||

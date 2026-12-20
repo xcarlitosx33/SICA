@@ -33,11 +33,12 @@ import Nuevaprogramacion from "./pages/Dashboard/Roles/CoordinacionAcademica/Nue
 import AgregarMovimientoPage from "./pages/Movimientos/AgregarMovimiento/AgregarMovimientoPage";
 import AgregarNovedadPage from "./pages/AgregarNovedad/AgregarNovedadPage";
 
+
 const ROLES = {
-    COORDINACION: "Coordinación Académica",
-    INSTRUCTOR: "Instructor",
-    DIRECTOR: "Director de centro",
-    ADMIN_EDIFICIO: "Admin edificio",
+    COORDINACION: "COORDINACIÓN ACADÉMICA",
+    INSTRUCTOR: "INSTRUCTOR",
+    DIRECTOR: "DIRECTOR DE CENTRO",
+    ADMIN_EDIFICIO: "ADMIN EDIFICIO",
 };
 
 const ACCESO = {
@@ -88,12 +89,14 @@ function Protegida({ roles, children }) {
 function LoginRoute() {
     const { usuario, isAuthenticated } = useAuthContext();
 
+
     const rutasPorRol = {
-        "Coordinación Académica": "/dashboard/coordinacion-academica",
-        "Instructor": "/dashboard/instructor",
-        "Director de centro": "/dashboard/director-centro",
-        "Admin edificio": "/dashboard/admin-edificio",
+        "COORDINACIÓN ACADÉMICA": "/dashboard/coordinacion-academica",
+        "INSTRUCTOR": "/dashboard/instructor",
+        "DIRECTOR DE CENTRO": "/dashboard/director-centro",
+        "ADMIN EDIFICIO": "/dashboard/admin-edificio",
     };
+    
 
     if (isAuthenticated) {
         const rutaDestino = rutasPorRol[usuario?.rol];

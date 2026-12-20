@@ -1,4 +1,3 @@
-
 from rest_framework.permissions import BasePermission
 
 
@@ -18,7 +17,8 @@ class EsCoordinacionAcademica(BasePermission):
             and user.is_active
             and user.rol is not None
             and user.rol.estado
-            and user.rol.nombre == "Coordinación Académica"
+            and user.rol.nombre.strip().casefold()
+            == "coordinación académica".casefold()
         )
 
 
