@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import Categoria_Objeto, Tipo_objeto, Elemento
+from .models import CategoriaObjeto, TipoObjeto, Elemento
 
 
 @require_http_methods(["GET", "POST"])
@@ -15,7 +15,7 @@ from .models import Categoria_Objeto, Tipo_objeto, Elemento
 def categorias_view(request):
     if request.method == "GET":
         categorias = list(
-            Categoria_Objeto.objects.values("id", "nombre_categoria", "descripcion")
+            CategoriaObjeto.objects.values("id", "nombre_categoria", "descripcion")
         )
         return JsonResponse({"categorias": categorias}, status=200)
 
@@ -28,7 +28,7 @@ def categorias_view(request):
                 status=400,
             )
 
-        categoria = Categoria_Objeto.objects.create(
+        categoria = CategoriaObjeto.objects.create(
             nombre_categoria=nombre,
             descripcion=data.get("descripcion", ""),
         )
@@ -48,7 +48,7 @@ def categorias_view(request):
 @csrf_exempt
 def tipos_objeto_view(request):
     if request.method == "GET":
-        queryset = Tipo_objeto.objects.select_related("categoria").all()
+        queryset = TipoObjeto.objects.select_related("categoria").all()
         categoria_id = request.GET.get("categoria_id")
         if categoria_id:
             queryset = queryset.filter(categoria_id=categoria_id)
@@ -67,7 +67,7 @@ def tipos_objeto_view(request):
 
     try:
         data = json.loads(request.body)
-        categoria = get_object_or_404(Categoria_Objeto, pk=data.get("categoria_id"))
+        categoria = get_object_or_404(CategoriaObjeto, pk=data.get("categoria_id"))
         nombre_tipo = (data.get("nombre_tipo") or "").strip()
         if not nombre_tipo:
             return JsonResponse(
@@ -75,7 +75,7 @@ def tipos_objeto_view(request):
                 status=400,
             )
 
-        tipo = Tipo_objeto.objects.create(
+        tipo = TipoObjeto.objects.create(
             categoria=categoria,
             nombre_tipo=nombre_tipo,
             descripcion=data.get("descripcion", ""),
@@ -133,7 +133,7 @@ def elementos_view(request):
 
     try:
         data = json.loads(request.body)
-        tipo_objeto = get_object_or_404(Tipo_objeto, pk=data.get("tipo_objeto_id"))
+        tipo_objeto = get_object_or_404(TipoObjeto, pk=data.get("tipo_objeto_id"))
 
         elemento = Elemento.objects.create(
             tipo_objeto=tipo_objeto,

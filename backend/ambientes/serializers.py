@@ -9,6 +9,9 @@ class AmbienteSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    fecha_creacion = serializers.DateTimeField(read_only=True)
+    fecha_actualizacion = serializers.DateTimeField(read_only=True)
+
     class Meta:
         model = Ambiente_formacion
         fields = [
@@ -19,6 +22,15 @@ class AmbienteSerializer(serializers.ModelSerializer):
             "tipo_ambiente",
             "estado",
             "capacidad",
+            "fecha_creacion",
+            "fecha_actualizacion",
+        ]
+
+        read_only_fields = [
+            "id",
+            "estado",
+            "fecha_creacion",
+            "fecha_actualizacion",
         ]
 
     def validate_numero_ambiente(self, value):
@@ -28,6 +40,25 @@ class AmbienteSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "El número del ambiente es obligatorio."
             )
+
+        sede_id = self.initial_data.get(
+            "sede",
+            self.instance.sede_id if self.instance else None
+        )
+
+        if sede_id:
+            queryset = Ambiente_formacion.objects.filter(
+                sede_id=sede_id,
+                numero_ambiente__iexact=numero
+            )
+
+            if self.instance:
+                queryset = queryset.exclude(pk=self.instance.pk)
+
+            if queryset.exists():
+                raise serializers.ValidationError(
+                    "Ya existe un ambiente con ese número en esta sede."
+                )
 
         return numero
 
@@ -42,9 +73,9 @@ class AmbienteSerializer(serializers.ModelSerializer):
         return tipo
 
     def validate_capacidad(self, value):
-        if value <= 0:
+        if not 1 <= value <= 30:
             raise serializers.ValidationError(
-                "La capacidad debe ser mayor que cero."
+                "La capacidad debe estar entre 1 y 30."
             )
 
         return value
